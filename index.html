@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل تصريح عمل</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: white;
+            padding: 35px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 550px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1c1e21;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #606770;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #1877f2;
+            box-shadow: 0 0 0 2px #e7f3ff;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #218838;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .success {
+            color: #28a745;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>📝 تسجيل تصريح عمل جديد</h2>
+        <form id="permitForm">
+            <div class="form-group">
+                <label for="permitType">نوع التصريح:</label>
+                <select id="permitType" name="permitType" required>
+                    <option value="" disabled selected>-- اختر نوع التصريح --</option>
+                    <option value="أعمال ساخنة">تصريح أعمال ساخنة</option>
+                    <option value="أماكن مغلقة">تصريح دخول أماكن مغلقة</option>
+                    <option value="عمل على ارتفاعات">تصريح عمل على ارتفاعات</option>
+                    <option value="أعمال حفر">تصريح أعمال حفر</option>
+                    <option value="أعمال كهربائية">تصريح أعمال كهربائية</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="shift">الوردية:</label>
+                <select id="shift" name="shift" required>
+                    <option value="صباحية">صباحية</option>
+                    <option value="مسائية">مسائية</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="workDescription">وصف العمل:</label>
+                <textarea id="workDescription" name="workDescription" required
+                    placeholder="ادخل وصفًا تفصيليًا للعمل..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="supervisor">المشرف المتابع:</label>
+                <input type="text" id="supervisor" name="supervisor" required placeholder="ادخل اسم المشرف المسؤول...">
+            </div>
+
+            <div class="form-group">
+                <label for="workDate">تاريخ العمل:</label>
+                <input type="date" id="workDate" name="workDate" required>
+            </div>
+            <div class="form-group">
+                <label for="workTime">وقت البدء:</label>
+                <input type="time" id="workTime" name="workTime" required>
+            </div>
+            <button type="submit" id="submitButton">تسجيل التصريح</button>
+        </form>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('permitForm');
+        const statusDiv = document.getElementById('status');
+        const submitButton = document.getElementById('submitButton');
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // !! لا تنس استبدال هذا الرابط بالرابط الخاص بك !!
+            const apiUrl = "https://script.google.com/macros/s/AKfycbw03QbiQ7LDoJf7lQwPvkLrNLcHVqaXQ--rVmq8Jjg1Ht24gS60FMVqHQ2tFV5Y0Rv2mw/exec";
+
+            statusDiv.className = '';
+            statusDiv.textContent = 'جاري الإرسال... ⏳';
+            submitButton.disabled = true;
+
+            const formData = {
+                permitType: this.permitType.value,
+                shift: this.shift.value,
+                workDescription: this.workDescription.value,
+                supervisor: this.supervisor.value, // 📍 تم إضافة قيمة المشرف هنا
+                workDate: this.workDate.value,
+                workTime: this.workTime.value,
+            };
+
+            fetch(apiUrl, {
+                method: 'POST',
+                redirect: 'follow',
+                body: JSON.stringify(formData),
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8',
+                },
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        statusDiv.className = 'success';
+                        statusDiv.textContent = '✅ تم تسجيل التصريح بنجاح!';
+                        form.reset();
+                    } else {
+                        throw new Error(data.message || 'حدث خطأ من جانب الخادم');
+                    }
+                })
+                .catch(error => {
+                    statusDiv.className = 'error';
+                    statusDiv.textContent = '❌ فشل الإرسال: ' + error.message;
+                })
+                .finally(() => {
+                    submitButton.disabled = false;
+                    setTimeout(() => {statusDiv.textContent = '';}, 6000);
+                });
+        });
+    </script>
+</body>
+
+</html>
